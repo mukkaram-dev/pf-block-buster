@@ -102,9 +102,15 @@ void updateGame()
 {
     switch (gameState)
     {
-    case MENU:      updateMenu();     break;
-    case PLAYING:   updatePlaying();  break;
-    case GAME_OVER: updateGameOver(); break;
+    case MENU:
+        updateMenu();
+        break;
+    case PLAYING:
+        updatePlaying();
+        break;
+    case GAME_OVER:
+        updateGameOver();
+        break;
     }
 }
 void drawGame(sf::RenderWindow& window)
@@ -113,9 +119,15 @@ void drawGame(sf::RenderWindow& window)
 
     switch (gameState)
     {
-    case MENU:      drawMenu(window);     break;
-    case PLAYING:   drawPlaying(window);  break;
-    case GAME_OVER: drawGameOver(window); break;
+    case MENU:    
+        drawMenu(window);
+        break;
+    case PLAYING:
+        drawPlaying(window); 
+        break;
+    case GAME_OVER:
+        drawGameOver(window);
+        break;
     }
 
     window.display();                              // put everything on the screen
@@ -129,7 +141,8 @@ bool readBricks(ifstream& fin)
         for (int c = 0; c < COLS; c++)
         {
             if (!(fin >> bricks[r][c]))  
-                return false;    // if reading is failed
+                return false;           /*the file is of 8 * 10 every place must contain value between 0 and 3
+                                        if reading is failed then false*/
             if (bricks[r][c] < 0 || bricks[r][c] > 3)
                 return false;
         }
@@ -140,8 +153,9 @@ bool loadLevel()
 {
     ifstream fin("level.txt");
     if (!fin)      
-        return false; //It will return false instead of crashing if file not found
-    int rows, cols;
+        return false;             // will return false instead of crashing if file doesn't exist
+	int rows, cols;               /*cread the first line of the file and check if it is 8 10 by
+                                   matching with ROWS and COLS*/
     fin >> rows >> cols;   
     if (!fin || rows != ROWS || cols != COLS)
         return false;
@@ -178,8 +192,9 @@ bool ballLaunched = false;
 //feature 3
 void placeBallOnPaddle()
 {
-    ballX = paddleX + paddleWidth / 2 - BALL_SIZE / 2;   // P_W=100 ,B_S=12
-    ballY = BALL_START_Y; //638
+    ballX = paddleX + paddleWidth / 2 - BALL_SIZE / 2;   // P_W=100 ,B_S=12  the ball is centred on the paddle 250 + 50 - 6 = 294
+    ballY = BALL_START_Y;                    //638
+
 }
 void movePaddle()
 {
@@ -210,8 +225,8 @@ void launchBall()
 //feature 4
 bool ballTouchesPaddle()
 {
-    return ballX < paddleX + paddleWidth && ballX + BALL_SIZE > paddleX && ballY < PADDLE_Y + PADDLE_H && 
-        ballY + BALL_SIZE > PADDLE_Y;
+    return ballX < paddleX + paddleWidth && ballX + BALL_SIZE > paddleX &&
+        ballY < PADDLE_Y + PADDLE_H && ballY + BALL_SIZE > PADDLE_Y;
 }
 void bounceOnPaddle()
 {
@@ -273,24 +288,25 @@ bool hitBricks()
         
         int cx = ballX + (i % 2) * (BALL_SIZE - 1);
         int cy = ballY + (i / 2) * (BALL_SIZE - 1);
-        if (cx < 0 || cx >= WINDOW_W)
-            continue;
-        if (cy < BRICKS_Y || cy >= BRICKS_Y + ROWS * BRICK_H)
-            continue;
-        int r = (cy - BRICKS_Y) / BRICK_H;   // the formula from the guidelines
+        if (cx < 0 || cx >= WINDOW_W)        // cx inside it 
+            continue;                        //corner outside the window then skip it
+        if (cy < BRICKS_Y || cy >= BRICKS_Y + ROWS * BRICK_H)  // cy inside it 
+            continue;                                          // corner outside the brick area then skip it
+        int r = (cy - BRICKS_Y) / BRICK_H;   
         int c = cx / BRICK_W;
-        if (bricks[r][c] == 0) 
-            continue;           //No brick there
+        if (bricks[r][c] == 0)               // to check whether there is brick or not 
+            continue;                        // no brick here then skip it and dont draw anything
         bool alreadyHit = false;
         for (int j = 0; j < hitCount; j++)
             if (hitRow[j] == r && hitCol[j] == c)
                 alreadyHit = true;
-        if (alreadyHit) continue;
+            if (alreadyHit) 
+                continue;                    // already hit by another corner then skip it
 
         hitRow[hitCount] = r;
         hitCol[hitCount] = c;
         hitCount++;
-        damageBrick(r, c);
+        damageBrick(r, c);                   // only reached by corners that passed all checks
     }
     return hitCount > 0;
 }
@@ -301,11 +317,11 @@ void loseLife()
     lives--;
     if (lives <= 0)
     {
-        endGame(false);  // game end if 0 lives
+        endGame(false);               // game end if 0 lives
     }
     else
     {
-        ballLaunched = false; //ball will again go on paddle
+        ballLaunched = false;       //ball will again go on paddle
         placeBallOnPaddle();
     }
 }
@@ -318,7 +334,8 @@ int countBricks()
                 total++;
     return total;
 }
-sf::Font font;     //the text of sfml needs font to be drawn on the screen and drawing text on the screen
+sf::Font font;     /*the text of sfml needs font to be drawn on the screen and
+                  drawing text on the screen*/
 void drawText(sf::RenderWindow& window, const string& s, float x, float y,
     unsigned int size, sf::Color color)
 {
@@ -498,14 +515,15 @@ void saveGame()
     }
 }
 
-bool loadSave()                                  // this functionloads savegame.txt and returns false if there is no saved game
+bool loadSave()                              /* this functionloads savegame.txt and returns 
+                                             false if there is no saved game*/
 {
     ifstream fin("savegame.txt");
     if (!fin)
         return false;
 
     int savedScore, savedLives;
-    if (!(fin >> savedScore >> savedLives))        // empty file -> no saved game
+    if (!(fin >> savedScore >> savedLives))        // empty file means no saved game
         return false;
     if (savedLives <= 0)
         return false;
