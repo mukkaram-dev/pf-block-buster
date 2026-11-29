@@ -154,7 +154,8 @@ bool loadLevel()
     ifstream fin("level.txt");
     if (!fin)      
         return false;             // will return false instead of crashing if file doesn't exist
-	int rows, cols;               /*cread the first line of the file and check if it is 8 10 by
+
+	int rows, cols;               /*read the first line of the file and check if it is 8 10 by
                                    matching with ROWS and COLS*/
     fin >> rows >> cols;   
     if (!fin || rows != ROWS || cols != COLS)
@@ -335,7 +336,7 @@ int countBricks()
     return total;
 }
 sf::Font font;     /*the text of sfml needs font to be drawn on the screen and
-                  drawing text on the screen*/
+                    drawing text on the screen*/
 void drawText(sf::RenderWindow& window, const string& s, float x, float y,
     unsigned int size, sf::Color color)
 {
@@ -516,7 +517,7 @@ void saveGame()
 }
 
 bool loadSave()                              /* this functionloads savegame.txt and returns 
-                                             false if there is no saved game*/
+                                               false if there is no saved game*/
 {
     ifstream fin("savegame.txt");
     if (!fin)
